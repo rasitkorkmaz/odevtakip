@@ -310,4 +310,1236 @@ tr:hover{background:#f8fafc}
         </div>
         <div id="hw-panel-image" style="display:none;margin-top:12px;">
           <input type="file" id="hw-image-file" accept="image/*" capture="environment" style="display:none;" onchange="handleHwImage(event)">
-          <div class="drop-zone" onclick="document.getElementById
+          <div class="drop-zone" onclick="document.getElementById('hw-image-file').click()">
+            <div class="dz-icon">🖼️</div><div class="dz-text"><strong>Fotoğraf seç / çek</strong></div>
+            <div class="dz-hint">Telefonunuzdan çekebilirsiniz — otomatik küçültülür</div>
+          </div>
+          <div id="hw-image-preview"></div>
+        </div>
+        <div id="hw-panel-pdf" style="display:none;margin-top:12px;">
+          <input type="file" id="hw-pdf-file" accept="application/pdf" style="display:none;" onchange="handleHwPdf(event)">
+          <div class="drop-zone" onclick="document.getElementById('hw-pdf-file').click()">
+            <div class="dz-icon">📄</div><div class="dz-text"><strong>PDF dosyası seçin</strong></div>
+            <div class="dz-hint">Maks. 2MB önerilir</div>
+          </div>
+          <div id="hw-pdf-preview"></div>
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <label>Ek Açıklama (opsiyonel)</label>
+          <textarea id="hw-desc" rows="2" placeholder="Ödev ile ilgili notlar..."></textarea>
+        </div>
+        <div style="margin-top:12px;"><button class="btn btn-primary" onclick="addHomework()">+ Ödevi Ekle</button></div>
+      </div>
+    </div>
+    <div class="card"><h2>Ödev Listesi</h2><div id="homeworks-list"></div></div>
+  </section>
+  <section class="tab" id="tracking">
+    <div class="card">
+      <h2>Ödev Yoklaması</h2>
+      <div class="form-row">
+        <div class="form-group"><label>Ödev Seç</label><select id="track-hw" onchange="renderAttendance()"></select></div>
+        <button class="btn btn-ghost" onclick="renderAttendance()">🔄 Yenile</button>
+      </div>
+      <div id="attendance-area" style="margin-top:15px;"><div class="empty">Lütfen bir ödev seçin.</div></div>
+    </div>
+  </section>
+  <section class="tab" id="whatsapp">
+    <div class="card">
+      <h2>📱 WhatsApp Veli Bildirimi</h2>
+      <div class="form-row">
+        <div class="form-group"><label>Ödev Seç</label><select id="wa-hw" onchange="renderWhatsApp()"></select></div>
+        <div class="form-group" style="flex:0 0 220px;"><label>Filtre</label>
+          <select id="wa-filter" onchange="renderWhatsApp()">
+            <option value="no">❌ Ödev Yapmayanlar</option>
+            <option value="late">⏰ Geç Teslim Edenler</option>
+            <option value="pending">⚪ Henüz İşaretlenmemiş</option>
+            <option value="all">Tüm Öğrenciler</option>
+          </select>
+        </div>
+      </div>
+      <div id="wa-area" style="margin-top:15px;"><div class="empty">Lütfen bir ödev seçin.</div></div>
+    </div>
+    <div class="card">
+      <h2>✏️ Mesaj Şablonu</h2>
+      <div style="margin-bottom:10px;">
+        <span class="placeholder-tag" onclick="insertPlaceholder('{veli}')">{veli}</span>
+        <span class="placeholder-tag" onclick="insertPlaceholder('{ogrenci}')">{ogrenci}</span>
+        <span class="placeholder-tag" onclick="insertPlaceholder('{sinif}')">{sinif}</span>
+        <span class="placeholder-tag" onclick="insertPlaceholder('{odev}')">{odev}</span>
+        <span class="placeholder-tag" onclick="insertPlaceholder('{tarih}')">{tarih}</span>
+        <span class="placeholder-tag" onclick="insertPlaceholder('{ogretmen}')">{ogretmen}</span>
+        <span class="placeholder-tag" onclick="insertPlaceholder('{okul}')">{okul}</span>
+        <span class="placeholder-tag" onclick="insertPlaceholder('{odevdetay}')">{odevdetay}</span>
+      </div>
+      <textarea id="wa-template" class="template-editor"></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="saveTemplate()">💾 Kaydet</button>
+        <button class="btn btn-ghost" onclick="resetTemplate()">🔄 Varsayılan</button>
+      </div>
+      <div style="margin-top:15px;">
+        <div class="form-row">
+          <div class="form-group"><label>Öğretmen Adı</label><input id="wa-teacher" placeholder="Öğretmen adı"></div>
+          <div class="form-group"><label>Okul Adı</label><input id="wa-school" placeholder="Okul adı"></div>
+          <button class="btn btn-ghost" onclick="saveSettings()">💾 Kaydet</button>
+        </div>
+      </div>
+    </div>
+    <div class="card"><h2>📜 Mesaj Geçmişi</h2><div id="wa-history"><div class="empty">Henüz mesaj gönderilmedi.</div></div></div>
+  </section>
+  <section class="tab" id="calendar">
+    <div class="card">
+      <div class="cal-nav">
+        <button class="btn btn-ghost btn-sm" onclick="changeWeek(-1)">◀ Önceki</button>
+        <h3 id="cal-title">Bu Hafta</h3>
+        <button class="btn btn-ghost btn-sm" onclick="changeWeek(1)">Sonraki ▶</button>
+      </div>
+      <div class="calendar-week" id="calendar-week"></div>
+    </div>
+  </section>
+  <section class="tab" id="grades">
+    <div class="card">
+      <h2>Not Girişi</h2>
+      <div class="form-row">
+        <div class="form-group"><label>Ödev Seç</label><select id="grade-hw" onchange="renderGrades()"></select></div>
+        <button class="btn btn-primary" onclick="saveGrades()">💾 Notları Kaydet</button>
+      </div>
+      <div id="grades-area" style="margin-top:15px;"><div class="empty">Lütfen bir ödev seçin.</div></div>
+    </div>
+  </section>
+  <section class="tab" id="stats">
+    <div class="card">
+      <h2>Filtre</h2>
+      <div class="form-row">
+        <div class="form-group"><label>Sınıf</label><select id="stats-class" onchange="renderStats()"></select></div>
+        <div class="form-group"><label>Ödev</label><select id="stats-hw" onchange="renderStats()"></select></div>
+      </div>
+    </div>
+    <div id="stats-content"></div>
+  </section>
+  <section class="tab" id="leaderboard">
+    <div class="card">
+      <h2>🏆 Sınıf Liderlik Tablosu</h2>
+      <div class="form-row"><div class="form-group"><label>Sınıf Seç</label><select id="leader-class" onchange="renderLeaderboard()"></select></div></div>
+      <div id="leaderboard-content" style="margin-top:15px;"><div class="empty">Lütfen bir sınıf seçin.</div></div>
+    </div>
+  </section>
+  <section class="tab" id="reports">
+    <div class="card no-print">
+      <h2>📄 Veli Raporu Oluştur</h2>
+      <div class="form-row">
+        <div class="form-group"><label>Sınıf</label><select id="report-class" onchange="updateReportStudents()"></select></div>
+        <div class="form-group"><label>Öğrenci</label><select id="report-student"></select></div>
+        <button class="btn btn-primary" onclick="generateReport()">📄 Raporu Oluştur</button>
+      </div>
+    </div>
+    <div id="report-area"></div>
+  </section>
+</main>
+<div class="modal-bg" id="backup-modal">
+  <div class="modal">
+    <h2>💾 Yedek Al</h2>
+    <p style="margin-bottom:15px;color:#7f8c8d;">Tüm verileriniz JSON olarak indirilir.</p>
+    <button class="btn btn-primary" onclick="downloadBackup()">⬇️ JSON Yedek İndir</button>
+    <div class="modal-btns"><button class="btn btn-ghost" onclick="closeModal('backup-modal')">Kapat</button></div>
+  </div>
+</div>
+<div class="modal-bg" id="import-modal">
+  <div class="modal">
+    <h2>📤 Yedek Yükle</h2>
+    <p style="margin-bottom:15px;color:#7f8c8d;">⚠️ Mevcut veriler değiştirilecek.</p>
+    <input type="file" id="import-file" accept=".json" style="width:100%;">
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeModal('import-modal')">İptal</button>
+      <button class="btn btn-primary" onclick="uploadBackup()">Yükle</button>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="attachment-modal">
+  <div class="modal" id="attachment-modal-content"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(err => console.log('SW kayıt hatası:', err));
+  });
+}
+
+const DB = {
+  load(key, def) { try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch { return def; } },
+  save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+};
+
+let state = {
+  classes: DB.load('ot_classes', []),
+  students: DB.load('ot_students', []),
+  homeworks: DB.load('ot_homeworks', []),
+  submissions: DB.load('ot_submissions', {}),
+  grades: DB.load('ot_grades', {}),
+  waHistory: DB.load('ot_wa_history', []),
+  settings: DB.load('ot_settings', {
+    template: `Sayın {veli},
+
+{ogrenci} adlı öğrencimizin {sinif} sınıfında "{odev}" başlıklı matematik ödevini teslim etmediğini üzülerek bildirmek istiyorum.
+
+📚 Ödev Detayı: {odevdetay}
+📅 Son Teslim Tarihi: {tarih}
+
+Ödev yapmak, öğrencimizin konuyu pekiştirmesi ve sorumluluk bilinci kazanması için çok önemlidir. Bu konuda sizden destek bekliyorum. Anlayışınız için şimdiden teşekkür ederim.
+
+Saygılarımla,
+{ogretmen}
+{okul}`,
+    teacher: '',
+    school: ''
+  })
+};
+
+function saveAll() {
+  DB.save('ot_classes', state.classes);
+  DB.save('ot_students', state.students);
+  DB.save('ot_homeworks', state.homeworks);
+  DB.save('ot_submissions', state.submissions);
+  DB.save('ot_grades', state.grades);
+  DB.save('ot_wa_history', state.waHistory);
+  DB.save('ot_settings', state.settings);
+}
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const letterGrade = g => g >= 90 ? 'AA' : g >= 85 ? 'BA' : g >= 80 ? 'BB' : g >= 75 ? 'CB' : g >= 70 ? 'CC' : g >= 65 ? 'DC' : g >= 60 ? 'DD' : g >= 50 ? 'FD' : 'FF';
+const fmtDate = d => new Date(d).toLocaleDateString('tr-TR', { day:'numeric', month:'long', year:'numeric', weekday:'long' });
+
+function normalizePhone(p) {
+  if (!p) return '';
+  const digits = String(p).replace(/\D/g, '');
+  if (digits.length === 10 && digits.startsWith('5')) return '90' + digits;
+  if (digits.length === 11 && digits.startsWith('05')) return '90' + digits.substring(1);
+  if (digits.length === 12 && digits.startsWith('905')) return digits;
+  if (digits.length === 11 && digits.startsWith('90')) return digits;
+  return digits;
+}
+
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    renderAll();
+  });
+});
+
+function addClass() {
+  const name = document.getElementById('class-name').value.trim().toUpperCase();
+  if (!name) return alert('Sınıf adı gerekli');
+  if (state.classes.some(c => c.name === name)) return alert('Bu sınıf zaten var');
+  state.classes.push({ id: uid(), name });
+  saveAll();
+  document.getElementById('class-name').value = '';
+  renderAll();
+}
+
+function deleteClass(id) {
+  const cls = state.classes.find(c => c.id === id);
+  const sc = state.students.filter(s => s.classId === id).length;
+  if (!confirm(`"${cls.name}" sınıfını ve ${sc} öğrencisini silmek istiyor musunuz?`)) return;
+  const hwIds = state.homeworks.filter(h => h.classId === id).map(h => h.id);
+  hwIds.forEach(hid => { delete state.submissions[hid]; delete state.grades[hid]; });
+  state.students = state.students.filter(s => s.classId !== id);
+  state.homeworks = state.homeworks.filter(h => h.classId !== id);
+  state.classes = state.classes.filter(c => c.id !== id);
+  saveAll();
+  renderAll();
+}
+
+function renderClasses() {
+  const el = document.getElementById('classes-list');
+  if (!state.classes.length) { el.innerHTML = '<div class="empty">Henüz sınıf eklenmedi.</div>'; return; }
+  el.innerHTML = `<table><thead><tr><th>Sınıf</th><th>Öğrenci</th><th>Ödev</th><th>İşlem</th></tr></thead><tbody>${state.classes.map(c => {
+    const sc = state.students.filter(s => s.classId === c.id).length;
+    const hc = state.homeworks.filter(h => h.classId === c.id).length;
+    return `<tr><td><strong>${esc(c.name)}</strong></td><td>${sc}</td><td>${hc}</td><td><button class="btn btn-danger btn-sm" onclick="deleteClass('${c.id}')">Sil</button></td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+function addStudent() {
+  const classId = document.getElementById('student-class').value;
+  const name = document.getElementById('student-name').value.trim();
+  const no = document.getElementById('student-no').value.trim();
+  const parent = document.getElementById('student-parent').value.trim();
+  const phone = normalizePhone(document.getElementById('student-phone').value.trim());
+  if (!classId) return alert('Önce bir sınıf ekleyin');
+  if (!name) return alert('Öğrenci adı gerekli');
+  state.students.push({ id: uid(), name, no, classId, parent, phone });
+  saveAll();
+  ['student-name','student-no','student-parent','student-phone'].forEach(id => document.getElementById(id).value = '');
+  renderAll();
+}
+
+function deleteStudent(id) {
+  const s = state.students.find(x => x.id === id);
+  if (!confirm(`"${s.name}" öğrencisini silmek istiyor musunuz?`)) return;
+  state.students = state.students.filter(x => x.id !== id);
+  Object.values(state.submissions).forEach(m => delete m[id]);
+  Object.values(state.grades).forEach(m => delete m[id]);
+  saveAll();
+  renderAll();
+}
+
+function renderStudents() {
+  const search = (document.getElementById('student-search')?.value || '').toLowerCase();
+  const filterClass = document.getElementById('student-filter-class')?.value || '';
+  const el = document.getElementById('students-list');
+  let filtered = state.students.filter(s => {
+    const ms = s.name.toLowerCase().includes(search) || (s.no||'').toLowerCase().includes(search) || (s.parent||'').toLowerCase().includes(search);
+    const mc = !filterClass || s.classId === filterClass;
+    return ms && mc;
+  });
+  if (!filtered.length) { el.innerHTML = '<div class="empty">Öğrenci bulunamadı.</div>'; return; }
+  filtered.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+  el.innerHTML = `<table><thead><tr><th>No</th><th>Ad Soyad</th><th>Sınıf</th><th>Veli</th><th>Tel</th><th>İşlem</th></tr></thead><tbody>${filtered.map(s => {
+    const cls = state.classes.find(c => c.id === s.classId);
+    const phoneHtml = s.phone ? `<span style="color:#667eea;font-weight:600;">${esc(s.phone)}</span>` : '<span style="color:#e74c3c;">Yok</span>';
+    return `<tr><td>${esc(s.no || '-')}</td><td><strong>${esc(s.name)}</strong></td><td>${esc(cls?.name || '?')}</td><td>${esc(s.parent || '-')}</td><td>${phoneHtml}</td><td><button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">Sil</button></td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+function switchUploadTab(id, btn) {
+  document.querySelectorAll('.upload-tabs button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.upload-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('upload-' + id).classList.add('active');
+}
+
+function handleExcelFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = new Uint8Array(ev.target.result);
+      const wb = XLSX.read(data, { type: 'array' });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+      if (rows.length < 1) return alert('Dosya boş');
+      showExcelPreview(rows);
+    } catch (err) { alert('Dosya okunamadı: ' + err.message); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function showExcelPreview(rows) {
+  const preview = document.getElementById('excel-preview');
+  const headerRow = rows[0].map(c => String(c || '').toLowerCase());
+  const dataRows = rows.slice(1).filter(r => r.some(c => c !== '' && c !== null && c !== undefined));
+  let guess = { name: -1, no: -1, parent: -1, phone: -1 };
+  headerRow.forEach((h, i) => {
+    if (/ad[ıi]?\s*soyad|isim|ad soyad/.test(h) || h === 'ad') guess.name = i;
+    else if (/^no$|numara|öğrenci no|okul no/.test(h)) guess.no = i;
+    else if (/veli|baba|anne|ebeveyn|parent/.test(h)) guess.parent = i;
+    else if (/tel|telefon|cep|gsm|phone/.test(h)) guess.phone = i;
+  });
+  const colCount = rows[0].length;
+  if (guess.name === -1) guess.name = 0;
+  if (colCount > 1 && guess.no === -1) guess.no = 1;
+  if (colCount > 2 && guess.parent === -1) guess.parent = 2;
+  if (colCount > 3 && guess.phone === -1) guess.phone = 3;
+  const classOptions = '<option value="">— Sınıf Seçin —</option>' + state.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  preview.innerHTML = `
+    <div style="margin-top:15px;">
+      <div style="background:#f8fafc;padding:12px;border-radius:10px;margin-bottom:10px;">
+        <div style="font-weight:600;margin-bottom:8px;font-size:.9em;">📋 Sütun Eşleştirme</div>
+        <div class="column-mapper">
+          <div class="form-group"><label>Ad Soyad</label><select id="map-name">${rows[0].map((h,i)=>`<option value="${i}" ${i===guess.name?'selected':''}>${esc(h||('Sütun '+(i+1)))}</option>`).join('')}</select></div>
+          <div class="form-group"><label>No</label><select id="map-no"><option value="-1">— Yok —</option>${rows[0].map((h,i)=>`<option value="${i}" ${i===guess.no?'selected':''}>${esc(h||('Sütun '+(i+1)))}</option>`).join('')}</select></div>
+          <div class="form-group"><label>Veli</label><select id="map-parent"><option value="-1">— Yok —</option>${rows[0].map((h,i)=>`<option value="${i}" ${i===guess.parent?'selected':''}>${esc(h||('Sütun '+(i+1)))}</option>`).join('')}</select></div>
+          <div class="form-group"><label>Telefon</label><select id="map-phone"><option value="-1">— Yok —</option>${rows[0].map((h,i)=>`<option value="${i}" ${i===guess.phone?'selected':''}>${esc(h||('Sütun '+(i+1)))}</option>`).join('')}</select></div>
+          <div class="form-group"><label>Hedef Sınıf</label><select id="map-class">${classOptions}</select></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong>Önizleme (${dataRows.length} satır)</strong>
+        <button class="btn btn-primary" onclick="applyExcelImport()">✅ Seçilenleri Yükle</button>
+      </div>
+      <div style="max-height:400px;overflow-y:auto;">
+        <table class="preview-table" id="excel-preview-table">
+          <thead><tr><th style="width:30px;">✓</th><th>Ad Soyad</th><th>No</th><th>Veli</th><th>Telefon</th><th>Durum</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>`;
+  updateExcelPreviewRows(dataRows);
+  ['map-name','map-no','map-parent','map-phone'].forEach(id => {
+    document.getElementById(id).addEventListener('change', () => updateExcelPreviewRows(dataRows));
+  });
+}
+
+function updateExcelPreviewRows(dataRows) {
+  const nameCol = parseInt(document.getElementById('map-name').value);
+  const noCol = parseInt(document.getElementById('map-no').value);
+  const parentCol = parseInt(document.getElementById('map-parent').value);
+  const phoneCol = parseInt(document.getElementById('map-phone').value);
+  const tbody = document.querySelector('#excel-preview-table tbody');
+  tbody.innerHTML = dataRows.map((r, i) => {
+    const name = String(r[nameCol] || '').trim();
+    const no = noCol >= 0 ? String(r[noCol] || '').trim() : '';
+    const parent = parentCol >= 0 ? String(r[parentCol] || '').trim() : '';
+    const phone = phoneCol >= 0 ? normalizePhone(r[phoneCol] || '') : '';
+    const isDup = state.students.some(s => s.name.toLowerCase() === name.toLowerCase());
+    const rowClass = !name ? 'error-row' : isDup ? 'dup-row' : 'new-row';
+    const status = !name ? '❌ İsim yok' : isDup ? '⚠️ Zaten var' : '✅ Yeni';
+    return `<tr class="${rowClass}" data-row="${i}">
+      <td><input type="checkbox" class="row-check" data-idx="${i}" ${!name ? 'disabled' : ''} ${!isDup && name ? 'checked' : ''}></td>
+      <td><input type="text" class="row-input" data-idx="${i}" data-field="name" value="${esc(name)}"></td>
+      <td><input type="text" class="row-input" data-idx="${i}" data-field="no" value="${esc(no)}" style="width:60px;"></td>
+      <td><input type="text" class="row-input" data-idx="${i}" data-field="parent" value="${esc(parent)}"></td>
+      <td><input type="text" class="row-input" data-idx="${i}" data-field="phone" value="${esc(phone)}" style="width:130px;"></td>
+      <td style="font-size:11px;">${status}</td>
+    </tr>`;
+  }).join('');
+}
+
+function applyExcelImport() {
+  const classId = document.getElementById('map-class').value;
+  if (!classId) return alert('Lütfen hedef sınıf seçin');
+  const checked = document.querySelectorAll('.row-check:checked');
+  if (!checked.length) return alert('Hiç satır seçilmedi');
+  let added = 0, skipped = 0;
+  checked.forEach(cb => {
+    const idx = cb.dataset.idx;
+    const inputs = document.querySelectorAll(`.row-input[data-idx="${idx}"]`);
+    const data = {};
+    inputs.forEach(inp => data[inp.dataset.field] = inp.value.trim());
+    if (!data.name) { skipped++; return; }
+    if (state.students.some(s => s.classId === classId && s.name.toLowerCase() === data.name.toLowerCase())) { skipped++; return; }
+    state.students.push({ id: uid(), name: data.name, no: data.no || '', parent: data.parent || '', phone: normalizePhone(data.phone || ''), classId });
+    added++;
+  });
+  saveAll();
+  alert(`✅ ${added} öğrenci eklendi, ${skipped} atlandı.`);
+  document.getElementById('excel-preview').innerHTML = '';
+  document.getElementById('excel-file').value = '';
+  renderAll();
+}
+
+function parsePdfText() {
+  const text = document.getElementById('pdf-text').value.trim();
+  const classId = document.getElementById('pdf-class').value;
+  if (!text) return alert('Lütfen PDF metnini yapıştırın');
+  if (!classId) return alert('Lütfen hedef sınıf seçin');
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+  const parsed = [];
+  lines.forEach(line => {
+    const m = line.match(/^(\d{1,4})[\.\)\s]+([A-ZÇĞIİÖŞÜa-zçğıöşü][A-ZÇĞIİÖŞÜa-zçğıöşü\s]+)$/);
+    if (m) parsed.push({ no: m[1], name: m[2].trim(), parent: '', phone: '' });
+    else if (/^[A-ZÇĞIİÖŞÜa-zçğıöşü]/.test(line) && line.length > 3 && !/^(sıra|no|ad|soyad|öğrenci|veli|tel|t\.c|sayfa)/i.test(line)) {
+      if (line.split(/\s+/).length >= 2) parsed.push({ no: '', name: line, parent: '', phone: '' });
+    }
+  });
+  if (!parsed.length) return alert('Öğrenci listesi çıkarılamadı. Format: "1  Ahmet Yılmaz"');
+  showPdfPreview(parsed, classId);
+}
+
+function showPdfPreview(parsed, classId) {
+  const preview = document.getElementById('pdf-preview');
+  preview.innerHTML = `
+    <div style="margin-top:15px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong>${parsed.length} öğrenci bulundu</strong>
+        <button class="btn btn-primary" onclick="applyPdfImport('${classId}')">✅ Seçilenleri Yükle</button>
+      </div>
+      <div style="max-height:400px;overflow-y:auto;">
+        <table class="preview-table" id="pdf-preview-table">
+          <thead><tr><th style="width:30px;">✓</th><th>Ad Soyad</th><th>No</th><th>Veli</th><th>Telefon</th></tr></thead>
+          <tbody>${parsed.map((p, i) => {
+            const isDup = state.students.some(s => s.classId === classId && s.name.toLowerCase() === p.name.toLowerCase());
+            return `<tr class="${isDup ? 'dup-row' : 'new-row'}" data-row="${i}">
+              <td><input type="checkbox" class="pdf-check" data-idx="${i}" ${isDup ? '' : 'checked'}></td>
+              <td><input type="text" class="pdf-input" data-idx="${i}" data-field="name" value="${esc(p.name)}"></td>
+              <td><input type="text" class="pdf-input" data-idx="${i}" data-field="no" value="${esc(p.no)}" style="width:60px;"></td>
+              <td><input type="text" class="pdf-input" data-idx="${i}" data-field="parent" value="${esc(p.parent)}"></td>
+              <td><input type="text" class="pdf-input" data-idx="${i}" data-field="phone" value="${esc(p.phone)}" style="width:130px;"></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function applyPdfImport(classId) {
+  const checked = document.querySelectorAll('.pdf-check:checked');
+  if (!checked.length) return alert('Hiç satır seçilmedi');
+  let added = 0, skipped = 0;
+  checked.forEach(cb => {
+    const idx = cb.dataset.idx;
+    const inputs = document.querySelectorAll(`.pdf-input[data-idx="${idx}"]`);
+    const data = {};
+    inputs.forEach(inp => data[inp.dataset.field] = inp.value.trim());
+    if (!data.name) { skipped++; return; }
+    if (state.students.some(s => s.classId === classId && s.name.toLowerCase() === data.name.toLowerCase())) { skipped++; return; }
+    state.students.push({ id: uid(), name: data.name, no: data.no || '', parent: data.parent || '', phone: normalizePhone(data.phone || ''), classId });
+    added++;
+  });
+  saveAll();
+  alert(`✅ ${added} öğrenci eklendi, ${skipped} atlandı.`);
+  document.getElementById('pdf-text').value = '';
+  document.getElementById('pdf-preview').innerHTML = '';
+  renderAll();
+}
+
+function parsePasteText() {
+  const text = document.getElementById('paste-text').value.trim();
+  const classId = document.getElementById('paste-class').value;
+  if (!text) return alert('Lütfen metni yapıştırın');
+  if (!classId) return alert('Lütfen hedef sınıf seçin');
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+  const parsed = lines.map(line => {
+    const parts = line.split(/\s*[|;\t]\s*/).map(p => p.trim());
+    return { name: parts[0] || '', parent: parts[1] || '', phone: normalizePhone(parts[2] || '') };
+  }).filter(p => p.name);
+  if (!parsed.length) return alert('Hiç öğrenci bulunamadı');
+  const preview = document.getElementById('paste-preview');
+  preview.innerHTML = `
+    <div style="margin-top:15px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong>${parsed.length} öğrenci</strong>
+        <button class="btn btn-primary" onclick="applyPasteImport('${classId}')">✅ Seçilenleri Yükle</button>
+      </div>
+      <div style="max-height:400px;overflow-y:auto;">
+        <table class="preview-table" id="paste-preview-table">
+          <thead><tr><th style="width:30px;">✓</th><th>Ad Soyad</th><th>Veli</th><th>Telefon</th></tr></thead>
+          <tbody>${parsed.map((p, i) => {
+            const isDup = state.students.some(s => s.classId === classId && s.name.toLowerCase() === p.name.toLowerCase());
+            return `<tr class="${isDup ? 'dup-row' : 'new-row'}" data-row="${i}">
+              <td><input type="checkbox" class="paste-check" data-idx="${i}" ${isDup ? '' : 'checked'}></td>
+              <td><input type="text" class="paste-input" data-idx="${i}" data-field="name" value="${esc(p.name)}"></td>
+              <td><input type="text" class="paste-input" data-idx="${i}" data-field="parent" value="${esc(p.parent)}"></td>
+              <td><input type="text" class="paste-input" data-idx="${i}" data-field="phone" value="${esc(p.phone)}" style="width:130px;"></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function applyPasteImport(classId) {
+  const checked = document.querySelectorAll('.paste-check:checked');
+  if (!checked.length) return alert('Hiç satır seçilmedi');
+  let added = 0, skipped = 0;
+  checked.forEach(cb => {
+    const idx = cb.dataset.idx;
+    const inputs = document.querySelectorAll(`.paste-input[data-idx="${idx}"]`);
+    const data = {};
+    inputs.forEach(inp => data[inp.dataset.field] = inp.value.trim());
+    if (!data.name) { skipped++; return; }
+    if (state.students.some(s => s.classId === classId && s.name.toLowerCase() === data.name.toLowerCase())) { skipped++; return; }
+    state.students.push({ id: uid(), name: data.name, no: '', parent: data.parent || '', phone: normalizePhone(data.phone || ''), classId });
+    added++;
+  });
+  saveAll();
+  alert(`✅ ${added} öğrenci eklendi, ${skipped} atlandı.`);
+  document.getElementById('paste-text').value = '';
+  document.getElementById('paste-preview').innerHTML = '';
+  renderAll();
+}
+
+let currentHwType = 'none';
+let hwAttachment = { type: null, data: null, fileName: null, mimeType: null };
+
+function selectHwType(type, btn) {
+  document.querySelectorAll('.hw-type-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentHwType = type;
+  document.getElementById('hw-panel-book').style.display = type === 'book' ? 'block' : 'none';
+  document.getElementById('hw-panel-image').style.display = type === 'image' ? 'block' : 'none';
+  document.getElementById('hw-panel-pdf').style.display = type === 'pdf' ? 'block' : 'none';
+  if (type !== 'image' && type !== 'pdf') hwAttachment = { type: null, data: null, fileName: null, mimeType: null };
+}
+
+function handleHwImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 1200;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+      hwAttachment = { type: 'image', data: dataUrl, fileName: file.name, mimeType: 'image/jpeg' };
+      document.getElementById('hw-image-preview').innerHTML = `
+        <div class="hw-file-preview">
+          <img src="${dataUrl}">
+          <div class="file-info"><div class="file-name">${esc(file.name)}</div><div class="file-size">${(dataUrl.length * 0.75 / 1024).toFixed(0)} KB</div></div>
+          <button class="btn btn-danger btn-sm" onclick="clearHwAttachment()">Kaldır</button>
+        </div>`;
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleHwPdf(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) return alert('PDF çok büyük (max 2MB)');
+  const reader = new FileReader();
+  reader.onload = ev => {
+    hwAttachment = { type: 'pdf', data: ev.target.result, fileName: file.name, mimeType: 'application/pdf' };
+    document.getElementById('hw-pdf-preview').innerHTML = `
+      <div class="hw-file-preview">
+        <div style="font-size:2em;">📄</div>
+        <div class="file-info"><div class="file-name">${esc(file.name)}</div><div class="file-size">${(file.size/1024).toFixed(0)} KB</div></div>
+        <button class="btn btn-danger btn-sm" onclick="clearHwAttachment()">Kaldır</button>
+      </div>`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearHwAttachment() {
+  hwAttachment = { type: null, data: null, fileName: null, mimeType: null };
+  document.getElementById('hw-image-preview').innerHTML = '';
+  document.getElementById('hw-pdf-preview').innerHTML = '';
+  document.getElementById('hw-image-file').value = '';
+  document.getElementById('hw-pdf-file').value = '';
+}
+
+function addHomework() {
+  const classId = document.getElementById('hw-class').value;
+  const title = document.getElementById('hw-title').value.trim();
+  const due = document.getElementById('hw-due').value;
+  const desc = document.getElementById('hw-desc').value.trim();
+  const point = parseInt(document.getElementById('hw-point').value) || 100;
+  if (!classId) return alert('Önce bir sınıf ekleyin');
+  if (!title) return alert('Ödev başlığı gerekli');
+  if (!due) return alert('Son teslim tarihi gerekli');
+  const hw = { id: uid(), classId, title, desc, due, point, createdAt: Date.now(), type: currentHwType, attachment: null, bookInfo: null };
+  if (currentHwType === 'book') {
+    const bookType = document.getElementById('hw-book-type').value;
+    const page = document.getElementById('hw-book-page').value.trim();
+    const question = document.getElementById('hw-book-question').value.trim();
+    if (!page) return alert('Sayfa numarası gerekli');
+    hw.bookInfo = { bookType, page, question };
+  } else if (currentHwType === 'image' || currentHwType === 'pdf') {
+    if (!hwAttachment.data) return alert('Lütfen dosya seçin');
+    hw.attachment = { ...hwAttachment };
+  }
+  state.homeworks.push(hw);
+  saveAll();
+  ['hw-title','hw-desc','hw-book-page','hw-book-question','hw-image-file','hw-pdf-file'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; if (el.type === 'file') el.value = ''; }
+  });
+  clearHwAttachment();
+  renderAll();
+  alert('✅ Ödev eklendi!');
+}
+
+function deleteHomework(id) {
+  if (!confirm('Bu ödevi silmek istiyor musunuz?')) return;
+  state.homeworks = state.homeworks.filter(h => h.id !== id);
+  delete state.submissions[id];
+  delete state.grades[id];
+  saveAll();
+  renderAll();
+}
+
+function hwTypeBadge(hw) {
+  if (hw.type === 'book' && hw.bookInfo) {
+    const { bookType, page, question } = hw.bookInfo;
+    return `<span class="hw-attachment-badge">📖 ${esc(bookType)} s.${esc(page)}${question ? ' (' + esc(question) + ')' : ''}</span>`;
+  }
+  if (hw.type === 'image' && hw.attachment) {
+    return `<span class="hw-attachment-badge" onclick="viewAttachment('${hw.id}')" style="cursor:pointer;"><img src="${hw.attachment.data}" alt=""> 🖼️ Resim</span>`;
+  }
+  if (hw.type === 'pdf' && hw.attachment) {
+    return `<span class="hw-attachment-badge" onclick="viewAttachment('${hw.id}')" style="cursor:pointer;">📄 PDF</span>`;
+  }
+  return '';
+}
+
+function viewAttachment(hwId) {
+  const hw = state.homeworks.find(h => h.id === hwId);
+  if (!hw || !hw.attachment) return;
+  const modal = document.getElementById('attachment-modal-content');
+  if (hw.attachment.type === 'image') {
+    modal.innerHTML = `<h2>🖼️ ${esc(hw.title)}</h2><img src="${hw.attachment.data}" class="attachment-modal-img"><div class="modal-btns"><button class="btn btn-ghost" onclick="closeModal('attachment-modal')">Kapat</button></div>`;
+  } else if (hw.attachment.type === 'pdf') {
+    modal.innerHTML = `<h2>📄 ${esc(hw.title)}</h2><iframe src="${hw.attachment.data}" style="width:100%;height:60vh;border:1px solid #e1e8ed;border-radius:8px;"></iframe><div class="modal-btns"><button class="btn btn-ghost" onclick="closeModal('attachment-modal')">Kapat</button></div>`;
+  }
+  document.getElementById('attachment-modal').classList.add('show');
+}
+
+function renderHomeworks() {
+  const el = document.getElementById('homeworks-list');
+  if (!state.homeworks.length) { el.innerHTML = '<div class="empty">Henüz ödev eklenmedi.</div>'; return; }
+  const sorted = [...state.homeworks].sort((a, b) => b.createdAt - a.createdAt);
+  el.innerHTML = `<table><thead><tr><th>Sınıf</th><th>Başlık & Detay</th><th>Son Teslim</th><th>Puan</th><th>Teslim</th><th>İşlem</th></tr></thead><tbody>${sorted.map(h => {
+    const cls = state.classes.find(c => c.id === h.classId);
+    const cs = state.students.filter(s => s.classId === h.classId);
+    const subs = state.submissions[h.id] || {};
+    const submitted = Object.values(subs).filter(v => v === 'yes' || v === 'late').length;
+    return `<tr><td><strong>${esc(cls?.name || '?')}</strong></td><td><strong>${esc(h.title)}</strong><div style="margin-top:4px;">${hwTypeBadge(h)}</div>${h.desc ? '<div style="color:#95a5a6;font-size:.85em;margin-top:4px;">' + esc(h.desc) + '</div>' : ''}</td><td>${new Date(h.due).toLocaleDateString('tr-TR')}</td><td>${h.point}</td><td>${submitted}/${cs.length}</td><td><button class="btn btn-ghost btn-sm" onclick="goToTracking('${h.id}')">Yoklama</button> <button class="btn btn-danger btn-sm" onclick="deleteHomework('${h.id}')">Sil</button></td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+function goToTracking(hwId) {
+  document.querySelector('nav button[data-tab="tracking"]').click();
+  document.getElementById('track-hw').value = hwId;
+  renderAttendance();
+}
+
+function renderAttendance() {
+  const hwId = document.getElementById('track-hw').value;
+  const area = document.getElementById('attendance-area');
+  if (!hwId) { area.innerHTML = '<div class="empty">Lütfen bir ödev seçin.</div>'; return; }
+  const hw = state.homeworks.find(h => h.id === hwId);
+  const cls = state.classes.find(c => c.id === hw.classId);
+  const students = state.students.filter(s => s.classId === hw.classId).sort((a,b) => a.name.localeCompare(b.name, 'tr'));
+  if (!students.length) { area.innerHTML = `<div class="empty">Bu sınıfta öğrenci yok.</div>`; return; }
+  const subs = state.submissions[hwId] || {};
+  area.innerHTML = `
+    <div style="margin-bottom:12px;color:#7f8c8d;font-size:.9em;">
+      <strong>${esc(hw.title)}</strong> • ${esc(cls?.name)} • Son teslim: ${new Date(hw.due).toLocaleDateString('tr-TR')} ${hwTypeBadge(hw)}
+      <br>✅ Teslim | ⏰ Geç | ❌ Yapmadı
+    </div>
+    <div class="attendance-grid">${students.map(s => {
+      const st = subs[s.id] || '';
+      return `<div class="student-att"><div class="name">${esc(s.name)}</div><div class="att-buttons">
+        <button class="${st==='yes'?'selected-yes':''}" onclick="setAtt('${hwId}','${s.id}','yes')">✅</button>
+        <button class="${st==='late'?'selected-late':''}" onclick="setAtt('${hwId}','${s.id}','late')">⏰</button>
+        <button class="${st==='no'?'selected-no':''}" onclick="setAtt('${hwId}','${s.id}','no')">❌</button>
+      </div></div>`;
+    }).join('')}</div>`;
+}
+
+function setAtt(hwId, studentId, status) {
+  if (!state.submissions[hwId]) state.submissions[hwId] = {};
+  if (state.submissions[hwId][studentId] === status) delete state.submissions[hwId][studentId];
+  else state.submissions[hwId][studentId] = status;
+  saveAll();
+  renderAttendance();
+  renderHomeworks();
+}
+
+function renderWhatsApp() {
+  const hwId = document.getElementById('wa-hw').value;
+  const filter = document.getElementById('wa-filter').value;
+  const area = document.getElementById('wa-area');
+  if (!hwId) { area.innerHTML = '<div class="empty">Lütfen bir ödev seçin.</div>'; return; }
+  const hw = state.homeworks.find(h => h.id === hwId);
+  const cls = state.classes.find(c => c.id === hw.classId);
+  const subs = state.submissions[hwId] || {};
+  let students = state.students.filter(s => s.classId === hw.classId);
+  if (filter === 'no') students = students.filter(s => subs[s.id] === 'no');
+  else if (filter === 'late') students = students.filter(s => subs[s.id] === 'late');
+  else if (filter === 'pending') students = students.filter(s => !subs[s.id]);
+  students.sort((a,b) => a.name.localeCompare(b.name, 'tr'));
+  if (!students.length) { area.innerHTML = `<div class="empty">Bu filtreye uygun öğrenci yok.</div>`; return; }
+  area.innerHTML = `
+    <div style="margin-bottom:10px;color:#7f8c8d;font-size:.9em;"><strong>${esc(hw.title)}</strong> • ${esc(cls?.name)} • ${students.length} öğrenci</div>
+    ${students.map(s => {
+      const hasPhone = !!s.phone;
+      return `<div class="wa-student-row">
+        <div class="wa-student-info">
+          <div class="wa-name">${esc(s.name)}</div>
+          <div class="wa-meta">${s.parent ? 'Veli: ' + esc(s.parent) : 'Veli bilgisi yok'}</div>
+          <div class="wa-phone ${hasPhone ? '' : 'missing'}">${hasPhone ? '📱 ' + esc(s.phone) : '❌ Telefon yok'}</div>
+        </div>
+        <div class="wa-student-btns">
+          ${hasPhone ? `<button class="btn btn-whatsapp btn-sm" onclick="sendWhatsApp('${hwId}','${s.id}')">📱 Gönder</button>` : `<button class="btn btn-ghost btn-sm" onclick="editStudentPhone('${s.id}')">📝 Tel Ekle</button>`}
+          <button class="btn btn-ghost btn-sm" onclick="previewWhatsApp('${hwId}','${s.id}')">👁️ Önizle</button>
+        </div>
+      </div>`;
+    }).join('')}
+    <div style="margin-top:15px;padding:12px;background:#fff3cd;border-radius:10px;font-size:.85em;color:#856404;">💡 WhatsApp açılır, mesaj hazır gelir. Sadece <strong>Gönder</strong>'e basın.</div>`;
+}
+
+function buildMessage(hw, student) {
+  const cls = state.classes.find(c => c.id === hw.classId);
+  let detail = '';
+  if (hw.type === 'book' && hw.bookInfo) {
+    detail = `${hw.bookInfo.bookType} — Sayfa ${hw.bookInfo.page}${hw.bookInfo.question ? ' (' + hw.bookInfo.question + ')' : ''}`;
+    if (hw.desc) detail += ` • ${hw.desc}`;
+  } else if (hw.type === 'image') {
+    detail = 'Ödev görseli sınıfta paylaşıldı';
+    if (hw.desc) detail += ` • ${hw.desc}`;
+  } else if (hw.type === 'pdf') {
+    detail = 'Ödev PDF dosyası sınıfta paylaşıldı';
+    if (hw.desc) detail += ` • ${hw.desc}`;
+  } else {
+    detail = hw.desc || hw.title;
+  }
+  return state.settings.template
+    .replace(/\{veli\}/g, student.parent || 'Veli Hanım/Bey')
+    .replace(/\{ogrenci\}/g, student.name)
+    .replace(/\{sinif\}/g, cls?.name || '')
+    .replace(/\{odev\}/g, hw.title)
+    .replace(/\{tarih\}/g, fmtDate(hw.due))
+    .replace(/\{ogretmen\}/g, state.settings.teacher || 'Matematik Öğretmeni')
+    .replace(/\{okul\}/g, state.settings.school || '')
+    .replace(/\{odevdetay\}/g, detail);
+}
+
+function sendWhatsApp(hwId, studentId) {
+  const hw = state.homeworks.find(h => h.id === hwId);
+  const student = state.students.find(s => s.id === studentId);
+  if (!student.phone) return alert('Telefon kayıtlı değil');
+  const message = buildMessage(hw, student);
+  const url = `https://wa.me/${student.phone}?text=${encodeURIComponent(message)}`;
+  window.open(url, '_blank');
+  state.waHistory.unshift({ date: new Date().toISOString(), studentId, studentName: student.name, phone: student.phone, hwTitle: hw.title, message });
+  if (state.waHistory.length > 200) state.waHistory = state.waHistory.slice(0, 200);
+  saveAll();
+  renderWaHistory();
+}
+
+function previewWhatsApp(hwId, studentId) {
+  const hw = state.homeworks.find(h => h.id === hwId);
+  const student = state.students.find(s => s.id === studentId);
+  alert(`📱 Mesaj:\n\n${buildMessage(hw, student)}`);
+}
+
+function editStudentPhone(studentId) {
+  const s = state.students.find(x => x.id === studentId);
+  const phone = prompt(`${s.name} için veli telefonu:`, s.phone || '');
+  if (phone === null) return;
+  s.phone = normalizePhone(phone);
+  saveAll();
+  renderWhatsApp();
+  renderStudents();
+}
+
+function renderWaHistory() {
+  const el = document.getElementById('wa-history');
+  if (!state.waHistory.length) { el.innerHTML = '<div class="empty">Henüz mesaj gönderilmedi.</div>'; return; }
+  el.innerHTML = state.waHistory.slice(0, 30).map(h => `<div class="wa-history-row"><div style="color:#7f8c8d;">${new Date(h.date).toLocaleString('tr-TR')}</div><div><strong>${esc(h.studentName)}</strong> — ${esc(h.hwTitle)}</div><div style="color:#667eea;">${esc(h.phone)}</div></div>`).join('');
+}
+
+function insertPlaceholder(text) {
+  const ta = document.getElementById('wa-template');
+  const start = ta.selectionStart, end = ta.selectionEnd;
+  ta.value = ta.value.substring(0, start) + text + ta.value.substring(end);
+  ta.focus();
+  ta.selectionStart = ta.selectionEnd = start + text.length;
+}
+
+function saveTemplate() { state.settings.template = document.getElementById('wa-template').value; saveAll(); alert('✅ Kaydedildi'); }
+
+function resetTemplate() {
+  if (!confirm('Varsayılana dön?')) return;
+  state.settings.template = `Sayın {veli},
+
+{ogrenci} adlı öğrencimizin {sinif} sınıfında "{odev}" başlıklı matematik ödevini teslim etmediğini üzülerek bildirmek istiyorum.
+
+📚 Ödev Detayı: {odevdetay}
+📅 Son Teslim Tarihi: {tarih}
+
+Ödev yapmak, öğrencimizin konuyu pekiştirmesi ve sorumluluk bilinci kazanması için çok önemlidir. Bu konuda sizden destek bekliyorum. Anlayışınız için şimdiden teşekkür ederim.
+
+Saygılarımla,
+{ogretmen}
+{okul}`;
+  document.getElementById('wa-template').value = state.settings.template;
+  saveAll();
+}
+
+function saveSettings() {
+  state.settings.teacher = document.getElementById('wa-teacher').value.trim();
+  state.settings.school = document.getElementById('wa-school').value.trim();
+  saveAll();
+  alert('✅ Kaydedildi');
+}
+
+let calWeekOffset = 0;
+function changeWeek(delta) { calWeekOffset += delta; renderCalendar(); }
+
+function renderCalendar() {
+  const el = document.getElementById('calendar-week');
+  const title = document.getElementById('cal-title');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dow = (today.getDay() + 6) % 7;
+  const monday = new Date(today); monday.setDate(today.getDate() - dow + calWeekOffset * 7);
+  const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+  title.textContent = `${monday.toLocaleDateString('tr-TR', {day:'numeric', month:'long'})} - ${sunday.toLocaleDateString('tr-TR', {day:'numeric', month:'long', year:'numeric'})}`;
+  const days = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+  let html = '';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday); d.setDate(monday.getDate() + i);
+    const ds = d.toISOString().split('T')[0];
+    const isToday = d.getTime() === today.getTime();
+    const isPast = d.getTime() < today.getTime();
+    const hwsOnDay = state.homeworks.filter(h => h.due === ds);
+    html += `<div class="cal-day ${isToday?'today':''} ${isPast?'past':''}">
+      <div class="cal-day-name">${days[i]}</div>
+      <div class="cal-day-num">${d.getDate()}</div>
+      ${hwsOnDay.map(h => {
+        const cls = state.classes.find(c => c.id === h.classId);
+        const cs = state.students.filter(s => s.classId === h.classId);
+        const subs = state.submissions[h.id] || {};
+        const sub = Object.values(subs).filter(v => v === 'yes' || v === 'late').length;
+        const allDone = cs.length > 0 && sub === cs.length;
+        const c2 = allDone ? 'done' : (isPast && !allDone ? 'overdue' : '');
+        return `<div class="cal-hw ${c2}" onclick="goToTracking('${h.id}')"><strong>${esc(cls?.name)}</strong><br>${esc(h.title)}</div>`;
+      }).join('')}
+    </div>`;
+  }
+  el.innerHTML = html;
+}
+
+function renderGrades() {
+  const hwId = document.getElementById('grade-hw').value;
+  const area = document.getElementById('grades-area');
+  if (!hwId) { area.innerHTML = '<div class="empty">Lütfen bir ödev seçin.</div>'; return; }
+  const hw = state.homeworks.find(h => h.id === hwId);
+  const cls = state.classes.find(c => c.id === hw.classId);
+  const students = state.students.filter(s => s.classId === hw.classId).sort((a,b) => a.name.localeCompare(b.name, 'tr'));
+  if (!students.length) { area.innerHTML = `<div class="empty">Bu sınıfta öğrenci yok.</div>`; return; }
+  const subs = state.submissions[hwId] || {};
+  const grades = state.grades[hwId] || {};
+  const filled = students.filter(s => grades[s.id] !== undefined && grades[s.id] !== '').map(s => Number(grades[s.id]));
+  const avg = filled.length ? (filled.reduce((a,b) => a+b, 0) / filled.length) : 0;
+  area.innerHTML = `
+    <div style="color:#7f8c8d;font-size:.9em;margin-bottom:10px;"><strong>${esc(hw.title)}</strong> • ${esc(cls?.name)} • ${filled.length}/${students.length} not girildi</div>
+    <div class="grade-row" style="font-weight:700;color:#666;font-size:.85em;"><div>Öğrenci</div><div>Not</div><div>Harf</div><div>Durum</div></div>
+    ${students.map(s => {
+      const g = grades[s.id];
+      const st = subs[s.id] || '';
+      const stIcon = st === 'yes' ? '✅' : st === 'late' ? '⏰' : st === 'no' ? '❌' : '⚪';
+      return `<div class="grade-row">
+        <div>${esc(s.name)}</div>
+        <div><input type="number" min="0" max="100" value="${g !== undefined && g !== '' ? g : ''}" placeholder="—" data-student="${s.id}" class="grade-input" oninput="updateGradePreview('${hwId}')" inputmode="numeric"></div>
+        <div class="letter" data-student="${s.id}" style="font-weight:700;text-align:center;">${g !== undefined && g !== '' ? letterGrade(Number(g)) : '—'}</div>
+        <div style="text-align:center;">${stIcon}</div>
+      </div>`;
+    }).join('')}
+    <div class="avg-box"><div class="avg-val" id="grade-avg">${filled.length ? avg.toFixed(1) : '—'}</div><div class="avg-label">Sınıf Ortalaması ${filled.length ? '(' + letterGrade(avg) + ')' : ''}</div></div>`;
+}
+
+function updateGradePreview(hwId) {
+  const inputs = document.querySelectorAll('#grades-area .grade-input');
+  const vals = [];
+  inputs.forEach(inp => {
+    const v = inp.value;
+    const l = document.querySelector(`#grades-area .letter[data-student="${inp.dataset.student}"]`);
+    if (v !== '' && !isNaN(v)) { l.textContent = letterGrade(Number(v)); vals.push(Number(v)); }
+    else { l.textContent = '—'; }
+  });
+  const avg = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0;
+  document.getElementById('grade-avg').textContent = vals.length ? avg.toFixed(1) : '—';
+}
+
+function saveGrades() {
+  const hwId = document.getElementById('grade-hw').value;
+  if (!hwId) return;
+  if (!state.grades[hwId]) state.grades[hwId] = {};
+  document.querySelectorAll('#grades-area .grade-input').forEach(inp => {
+    const sid = inp.dataset.student;
+    const v = inp.value.trim();
+    if (v === '') delete state.grades[hwId][sid];
+    else state.grades[hwId][sid] = Math.max(0, Math.min(100, Number(v)));
+  });
+  saveAll();
+  alert('✅ Notlar kaydedildi');
+  renderGrades();
+}
+
+function renderStats() {
+  const classId = document.getElementById('stats-class').value;
+  const hwId = document.getElementById('stats-hw').value;
+  const content = document.getElementById('stats-content');
+  if (hwId) {
+    const hw = state.homeworks.find(h => h.id === hwId);
+    const cls = state.classes.find(c => c.id === hw.classId);
+    const students = state.students.filter(s => s.classId === hw.classId);
+    const subs = state.submissions[hwId] || {};
+    const grades = state.grades[hwId] || {};
+    let yes = 0, late = 0, no = 0, pending = 0, gs = 0, gc = 0;
+    students.forEach(s => {
+      const st = subs[s.id];
+      if (st === 'yes') yes++; else if (st === 'late') late++; else if (st === 'no') no++; else pending++;
+      if (grades[s.id] !== undefined && grades[s.id] !== '') { gs += Number(grades[s.id]); gc++; }
+    });
+    const total = students.length, submitted = yes + late;
+    const rate = total ? Math.round(submitted / total * 100) : 0;
+    const avg = gc ? (gs / gc).toFixed(1) : '—';
+    content.innerHTML = `<div class="card"><h2>${esc(hw.title)} — ${esc(cls?.name)}</h2>
+      <div class="stats-grid">
+        <div class="stat-card green"><div class="value">${yes}</div><div class="label">✅ Teslim</div></div>
+        <div class="stat-card orange"><div class="value">${late}</div><div class="label">⏰ Geç</div></div>
+        <div class="stat-card red"><div class="value">${no}</div><div class="label">❌ Yapmadı</div></div>
+        <div class="stat-card"><div class="value">${rate}%</div><div class="label">Teslim Oranı</div></div>
+        <div class="stat-card"><div class="value">${avg}</div><div class="label">Not Ort.</div></div>
+      </div>
+      <table><thead><tr><th>Öğrenci</th><th>Durum</th><th>Not</th><th>Harf</th></tr></thead><tbody>
+      ${students.sort((a,b) => a.name.localeCompare(b.name, 'tr')).map(s => {
+        const st = subs[s.id], g = grades[s.id];
+        const lbl = st === 'yes' ? '<span class="badge badge-yes">Teslim</span>' : st === 'late' ? '<span class="badge badge-late">Geç</span>' : st === 'no' ? '<span class="badge badge-no">Yapmadı</span>' : '<span class="badge badge-pending">Bekliyor</span>';
+        return `<tr><td>${esc(s.name)}</td><td>${lbl}</td><td>${g !== undefined && g !== '' ? g : '—'}</td><td>${g !== undefined && g !== '' ? letterGrade(Number(g)) : '—'}</td></tr>`;
+      }).join('')}</tbody></table></div>`;
+  } else if (classId) {
+    const cls = state.classes.find(c => c.id === classId);
+    const students = state.students.filter(s => s.classId === classId);
+    const hws = state.homeworks.filter(h => h.classId === classId);
+    if (!students.length) { content.innerHTML = `<div class="card"><div class="empty">Bu sınıfta öğrenci yok.</div></div>`; return; }
+    const stats = students.map(s => {
+      let yes = 0, late = 0, no = 0, total = 0, gs = 0, gc = 0;
+      hws.forEach(h => {
+        const st = (state.submissions[h.id] || {})[s.id];
+        if (st) { total++; if (st === 'yes') yes++; else if (st === 'late') late++; else no++; }
+        const g = (state.grades[h.id] || {})[s.id];
+        if (g !== undefined && g !== '') { gs += Number(g); gc++; }
+      });
+      return { ...s, yes, late, no, total, rate: total ? Math.round((yes + late) / total * 100) : 0, avg: gc ? Math.round(gs / gc) : 0 };
+    }).sort((a,b) => b.rate - a.rate);
+    const avgRate = stats.length ? Math.round(stats.reduce((a,b) => a + b.rate, 0) / stats.length) : 0;
+    const ags = stats.filter(s => s.avg > 0).map(s => s.avg);
+    const clsAvg = ags.length ? Math.round(ags.reduce((a,b)=>a+b,0)/ags.length) : 0;
+    content.innerHTML = `<div class="card"><h2>${esc(cls.name)} — Sınıf İstatistikleri</h2>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="value">${students.length}</div><div class="label">Öğrenci</div></div>
+        <div class="stat-card orange"><div class="value">${hws.length}</div><div class="label">Ödev</div></div>
+        <div class="stat-card green"><div class="value">${avgRate}%</div><div class="label">Ort. Teslim</div></div>
+        <div class="stat-card"><div class="value">${clsAvg || '—'}</div><div class="label">Ort. Not</div></div>
+      </div>
+      ${stats.map(st => `<div class="student-stat-row">
+        <div><strong>${esc(st.name)}</strong></div>
+        <div><div class="progress-bar"><div class="progress-fill" style="width:${st.rate}%"></div></div><small style="color:#7f8c8d;">✅ ${st.yes} • ⏰ ${st.late} • ❌ ${st.no} / ${st.total}</small></div>
+        <div class="pct" style="color:${st.rate >= 80 ? '#27ae60' : st.rate >= 50 ? '#f39c12' : '#e74c3c'}">${st.rate}%</div>
+        <div class="pct" style="color:#667eea;">${st.avg || '—'}</div>
+      </div>`).join('')}
+    </div>`;
+  } else {
+    content.innerHTML = '<div class="card"><div class="empty">Lütfen sınıf veya ödev seçin.</div></div>';
+  }
+}
+
+function renderLeaderboard() {
+  const classId = document.getElementById('leader-class').value;
+  const el = document.getElementById('leaderboard-content');
+  if (!classId) { el.innerHTML = '<div class="empty">Lütfen bir sınıf seçin.</div>'; return; }
+  const students = state.students.filter(s => s.classId === classId);
+  const hws = state.homeworks.filter(h => h.classId === classId);
+  if (!students.length) { el.innerHTML = `<div class="empty">Bu sınıfta öğrenci yok.</div>`; return; }
+  if (!hws.length) { el.innerHTML = `<div class="empty">Bu sınıfta ödev yok.</div>`; return; }
+  const rows = students.map(s => {
+    let totalScore = 0, yes = 0, late = 0, no = 0, gs = 0, gc = 0;
+    hws.forEach(h => {
+      const st = (state.submissions[h.id] || {})[s.id];
+      const g = (state.grades[h.id] || {})[s.id];
+      if (st === 'yes') yes++; else if (st === 'late') late++; else if (st === 'no') no++;
+      if (g !== undefined && g !== '') { gs += Number(g); gc++; totalScore += Number(g); }
+      else if (st === 'yes') totalScore += 100;
+      else if (st === 'late') totalScore += 60;
+    });
+    return { ...s, yes, late, no, perf: Math.round(totalScore / hws.length), avg: gc ? Math.round(gs / gc) : 0 };
+  }).sort((a,b) => b.perf - a.perf);
+  const medals = ['🥇','🥈','🥉'];
+  el.innerHTML = `<div class="leaderboard">${rows.map((r, i) => `
+    <div class="leader-row ${i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : ''}">
+      <div class="leader-rank">${i < 3 ? medals[i] : (i+1) + '.'}</div>
+      <div class="leader-name">${esc(r.name)}<div class="leader-meta">✅ ${r.yes} • ⏰ ${r.late} • ❌ ${r.no}${r.avg ? ' • Ort: ' + r.avg : ''}</div></div>
+      <div class="leader-score">${r.perf}</div>
+    </div>`).join('')}</div>`;
+}
+
+function updateReportStudents() {
+  const classId = document.getElementById('report-class').value;
+  const sel = document.getElementById('report-student');
+  if (!classId) { sel.innerHTML = '<option value="">Önce sınıf seçin</option>'; return; }
+  const students = state.students.filter(s => s.classId === classId).sort((a,b) => a.name.localeCompare(b.name, 'tr'));
+  sel.innerHTML = '<option value="">Öğrenci Seçin</option>' + students.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+}
+
+function generateReport() {
+  const classId = document.getElementById('report-class').value;
+  const studentId = document.getElementById('report-student').value;
+  const area = document.getElementById('report-area');
+  if (!classId || !studentId) { area.innerHTML = '<div class="card"><div class="empty">Lütfen sınıf ve öğrenci seçin.</div></div>'; return; }
+  const cls = state.classes.find(c => c.id === classId);
+  const student = state.students.find(s => s.id === studentId);
+  const hws = state.homeworks.filter(h => h.classId === classId).sort((a,b) => a.due.localeCompare(b.due));
+  let yes = 0, late = 0, no = 0, pending = 0, gs = 0, gc = 0;
+  const details = hws.map(h => {
+    const st = (state.submissions[h.id] || {})[student.id];
+    const g = (state.grades[h.id] || {})[student.id];
+    if (st === 'yes') yes++; else if (st === 'late') late++; else if (st === 'no') no++; else pending++;
+    if (g !== undefined && g !== '') { gs += Number(g); gc++; }
+    return { hw: h, st, g };
+  });
+  const total = hws.length;
+  const rate = total ? Math.round((yes + late) / total * 100) : 0;
+  const avg = gc ? (gs / gc).toFixed(1) : '—';
+  area.innerHTML = `<div class="report-preview" id="report-content">
+    <div class="report-header"><h2>📄 Öğrenci Ödev Raporu</h2>
+      <div class="meta"><strong>Öğrenci:</strong> ${esc(student.name)}${student.no ? ' (' + esc(student.no) + ')' : ''} • <strong>Sınıf:</strong> ${esc(cls.name)} • <strong>Tarih:</strong> ${new Date().toLocaleDateString('tr-TR')}</div>
+    </div>
+    <div class="report-section"><h3>📊 Genel Özet</h3>
+      <div class="report-summary">
+        <div class="report-sum-item"><div class="rv">${total}</div><div class="rl">Toplam Ödev</div></div>
+        <div class="report-sum-item"><div class="rv" style="color:#27ae60;">${yes}</div><div class="rl">✅ Teslim</div></div>
+        <div class="report-sum-item"><div class="rv" style="color:#f39c12;">${late}</div><div class="rl">⏰ Geç</div></div>
+        <div class="report-sum-item"><div class="rv" style="color:#e74c3c;">${no}</div><div class="rl">❌ Yapmadı</div></div>
+        <div class="report-sum-item"><div class="rv">${rate}%</div><div class="rl">Teslim Oranı</div></div>
+        <div class="report-sum-item"><div class="rv">${avg}</div><div class="rl">Not Ort.</div></div>
+      </div>
+      ${rate >= 90 ? '<p style="background:#d4edda;padding:12px;border-radius:8px;color:#155724;">🌟 <strong>Mükemmel!</strong> Öğrencimiz düzenli olarak ödevlerini yapıyor.</p>' : ''}
+      ${rate < 60 ? '<p style="background:#f8d7da;padding:12px;border-radius:8px;color:#721c24;">⚠️ <strong>Dikkat!</strong> Ödev teslim oranı düşük.</p>' : ''}
+    </div>
+    <div class="report-section"><h3>📝 Ödev Detayları</h3>
+      <table class="report-table"><thead><tr><th>Tarih</th><th>Ödev</th><th>Durum</th><th>Not</th><th>Harf</th></tr></thead><tbody>
+      ${details.map(d => {
+        const lbl = d.st === 'yes' ? '<span class="badge badge-yes">Teslim</span>' : d.st === 'late' ? '<span class="badge badge-late">Geç</span>' : d.st === 'no' ? '<span class="badge badge-no">Yapmadı</span>' : '<span class="badge badge-pending">Bekliyor</span>';
+        return `<tr><td>${new Date(d.hw.due).toLocaleDateString('tr-TR')}</td><td>${esc(d.hw.title)}</td><td>${lbl}</td><td>${d.g !== undefined && d.g !== '' ? d.g : '—'}</td><td>${d.g !== undefined && d.g !== '' ? letterGrade(Number(d.g)) : '—'}</td></tr>`;
+      }).join('')}</tbody></table>
+    </div>
+    <div class="report-section" style="margin-top:25px;border-top:1px solid #ecf0f1;padding-top:15px;">
+      <div style="margin-top:30px;display:flex;justify-content:space-between;font-size:.9em;"><div>Öğretmen İmza: _______________</div><div>Veli İmza: _______________</div></div>
+    </div>
+  </div>
+  <div class="no-print" style="margin-top:15px;text-align:center;"><button class="btn btn-primary" onclick="window.print()">🖨️ Yazdır / PDF</button></div>`;
+}
+
+function renderDashboard() {
+  document.getElementById('stat-classes').textContent = state.classes.length;
+  document.getElementById('stat-students').textContent = state.students.length;
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('stat-homeworks').textContent = state.homeworks.filter(h => h.due >= today).length;
+  let ts = 0, ds = 0;
+  state.homeworks.forEach(h => {
+    const cs = state.students.filter(s => s.classId === h.classId);
+    ts += cs.length;
+    ds += Object.values(state.submissions[h.id] || {}).filter(v => v === 'yes' || v === 'late').length;
+  });
+  document.getElementById('stat-rate').textContent = (ts ? Math.round(ds / ts * 100) : 0) + '%';
+  const upcoming = state.homeworks.filter(h => h.due >= today).sort((a,b) => a.due.localeCompare(b.due)).slice(0, 5);
+  const el = document.getElementById('upcoming-homeworks');
+  if (!upcoming.length) { el.innerHTML = '<div class="empty">Yaklaşan ödev yok. 🎉</div>'; return; }
+  el.innerHTML = `<table><thead><tr><th>Sınıf</th><th>Ödev</th><th>Son Teslim</th><th>Kalan</th></tr></thead><tbody>${upcoming.map(h => {
+    const cls = state.classes.find(c => c.id === h.classId);
+    const days = Math.ceil((new Date(h.due) - new Date()) / 86400000);
+    const color = days <= 1 ? '#e74c3c' : days <= 3 ? '#f39c12' : '#27ae60';
+    return `<tr><td><strong>${esc(cls?.name || '?')}</strong></td><td>${esc(h.title)} ${hwTypeBadge(h)}</td><td>${new Date(h.due).toLocaleDateString('tr-TR')}</td><td style="color:${color};font-weight:600;">${days} gün</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+function renderAll() {
+  const classOptions = '<option value="">— Seçin —</option>' + state.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  const classOptionsFilter = '<option value="">Tüm Sınıflar</option>' + state.classes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  ['student-class', 'hw-class', 'stats-class', 'leader-class', 'report-class', 'pdf-class', 'paste-class'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const val = el.value;
+    el.innerHTML = classOptions;
+    if ([...el.options].some(o => o.value === val)) el.value = val;
+  });
+  const sf = document.getElementById('student-filter-class');
+  const sfVal = sf.value;
+  sf.innerHTML = classOptionsFilter;
+  if ([...sf.options].some(o => o.value === sfVal)) sf.value = sfVal;
+  const hwOptions = '<option value="">— Ödev Seçin —</option>' + [...state.homeworks].sort((a,b) => b.createdAt - a.createdAt).map(h => {
+    const cls = state.classes.find(c => c.id === h.classId);
+    return `<option value="${h.id}">${esc(cls?.name || '?')} — ${esc(h.title)} (${new Date(h.due).toLocaleDateString('tr-TR')})</option>`;
+  }).join('');
+  ['track-hw', 'grade-hw', 'stats-hw', 'wa-hw'].forEach(id => {
+    const el = document.getElementById(id);
+    const val = el.value;
+    el.innerHTML = hwOptions;
+    if ([...el.options].some(o => o.value === val)) el.value = val;
+  });
+  const tt = document.getElementById('wa-template');
+  if (tt && !tt.value) tt.value = state.settings.template;
+  const wt = document.getElementById('wa-teacher');
+  if (wt && !wt.value) wt.value = state.settings.teacher || '';
+  const ws = document.getElementById('wa-school');
+  if (ws && !ws.value) ws.value = state.settings.school || '';
+  renderDashboard();
+  renderClasses();
+  renderStudents();
+  renderHomeworks();
+  renderAttendance();
+  renderWhatsApp();
+  renderWaHistory();
+  renderCalendar();
+  renderGrades();
+  renderStats();
+  renderLeaderboard();
+  updateReportStudents();
+}
+
+function exportCSV() {
+  let csv = 'Sınıf,Ödev,Son Teslim,Öğrenci,No,Veli,Tel,Durum,Not,Harf\n';
+  state.homeworks.forEach(h => {
+    const cls = state.classes.find(c => c.id === h.classId);
+    const subs = state.submissions[h.id] || {};
+    const grades = state.grades[h.id] || {};
+    state.students.filter(s => s.classId === h.classId).forEach(s => {
+      const st = subs[s.id] || '';
+      const g = grades[s.id];
+      const lbl = st === 'yes' ? 'Teslim' : st === 'late' ? 'Geç' : st === 'no' ? 'Yapmadı' : 'Bekliyor';
+      const gr = (g !== undefined && g !== '') ? g : '';
+      const ltr = (g !== undefined && g !== '') ? letterGrade(Number(g)) : '';
+      csv += `"${cls?.name||''}","${h.title}","${h.due}","${s.name}","${s.no||''}","${s.parent||''}","${s.phone||''}","${lbl}","${gr}","${ltr}"\n`;
+    });
+  });
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `odev-takip-${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+}
+
+function showBackupModal() { document.getElementById('backup-modal').classList.add('show'); }
+function showImportModal() { document.getElementById('import-modal').classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function downloadBackup() {
+  const data = { version: 2, exportDate: new Date().toISOString(), classes: state.classes, students: state.students, homeworks: state.homeworks, submissions: state.submissions, grades: state.grades, waHistory: state.waHistory, settings: state.settings };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `odevtakip-yedek-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  closeModal('backup-modal');
+}
+
+function uploadBackup() {
+  const file = document.getElementById('import-file').files[0];
+  if (!file) return alert('Lütfen dosya seçin');
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.classes || !data.students) throw new Error('Geçersiz yedek');
+      if (!confirm('Mevcut veriler değiştirilecek. Onaylıyor musunuz?')) return;
+      state.classes = data.classes || [];
+      state.students = data.students || [];
+      state.homeworks = data.homeworks || [];
+      state.submissions = data.submissions || {};
+      state.grades = data.grades || {};
+      state.waHistory = data.waHistory || [];
+      state.settings = data.settings || state.settings;
+      saveAll();
+      closeModal('import-modal');
+      alert('✅ Yedek yüklendi');
+      renderAll();
+    } catch (err) { alert('❌ Hata: ' + err.message); }
+  };
+  reader.readAsText(file);
+}
+
+window.addEventListener('DOMContentLoaded', renderAll);
+document.querySelectorAll('.modal-bg').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
+});
+</script>
+</body>
+</html>
