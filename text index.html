@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ÖdevTakip Pro</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#667eea">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ÖdevTakip">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Ortaokul Matematik Öğretmeni için Ödev Yönetimi">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f0f4f8;color:#2c3e50;line-height:1.6;-webkit-text-size-adjust:100%}
+header{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:20px 30px;box-shadow:0 2px 10px rgba(0,0,0,.15);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:max(20px,env(safe-area-inset-top))}
+header h1{font-size:1.6em}
+header .subtitle{font-size:.9em;opacity:.9}
+header .header-btns{display:flex;gap:8px;flex-wrap:wrap}
+header .hbtn{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;transition:.2s}
+header .hbtn:hover{background:rgba(255,255,255,.35)}
+nav{background:#fff;display:flex;gap:2px;padding:0 20px;box-shadow:0 2px 6px rgba(0,0,0,.08);overflow-x:auto;-webkit-overflow-scrolling:touch}
+nav button{background:none;border:none;padding:14px 16px;font-size:13.5px;cursor:pointer;color:#555;border-bottom:3px solid transparent;transition:.2s;white-space:nowrap}
+nav button:hover{color:#667eea}
+nav button.active{color:#667eea;border-bottom-color:#667eea;font-weight:600}
+main{padding:25px;max-width:1400px;margin:0 auto;padding-bottom:max(25px,env(safe-area-inset-bottom))}
+.tab{display:none}
+.tab.active{display:block;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+.card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.06);margin-bottom:20px}
+.card h2{font-size:1.2em;margin-bottom:15px;color:#2c3e50;border-left:4px solid #667eea;padding-left:10px}
+.form-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.form-group{display:flex;flex-direction:column;flex:1;min-width:130px}
+label{font-size:.85em;color:#666;margin-bottom:4px}
+input,select,textarea{padding:10px;border:1.5px solid #e1e8ed;border-radius:8px;font-size:16px;font-family:inherit;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:#667eea;outline:none;box-shadow:0 0 0 3px rgba(102,126,234,.15)}
+.btn{padding:10px 18px;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;transition:.2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:#667eea;color:#fff}
+.btn-primary:hover{background:#5568d3}
+.btn-danger{background:#e74c3c;color:#fff}
+.btn-danger:hover{background:#c0392b}
+.btn-success{background:#27ae60;color:#fff}
+.btn-success:hover{background:#229954}
+.btn-whatsapp{background:#25D366;color:#fff}
+.btn-whatsapp:hover{background:#1da851}
+.btn-warning{background:#f39c12;color:#fff}
+.btn-warning:hover{background:#d68910}
+.btn-sm{padding:5px 10px;font-size:13px}
+.btn-ghost{background:#ecf0f1;color:#2c3e50}
+.btn-ghost:hover{background:#d5dbdb}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #ecf0f1}
+th{background:#f8fafc;font-size:.85em;color:#666;text-transform:uppercase;letter-spacing:.5px}
+tr:hover{background:#f8fafc}
+.empty{text-align:center;padding:30px;color:#95a5a6;font-style:italic}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.badge-yes{background:#d4edda;color:#155724}
+.badge-no{background:#f8d7da;color:#721c24}
+.badge-late{background:#fff3cd;color:#856404}
+.badge-pending{background:#e2e3e5;color:#383d41}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin-bottom:20px}
+.stat-card{background:#fff;padding:18px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.06);border-left:4px solid #667eea}
+.stat-card .value{font-size:1.9em;font-weight:700;color:#667eea}
+.stat-card .label{font-size:.85em;color:#7f8c8d;margin-top:4px}
+.stat-card.green{border-left-color:#27ae60}
+.stat-card.green .value{color:#27ae60}
+.stat-card.orange{border-left-color:#f39c12}
+.stat-card.orange .value{color:#f39c12}
+.stat-card.red{border-left-color:#e74c3c}
+.stat-card.red .value{color:#e74c3c}
+.attendance-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:15px}
+.student-att{background:#f8fafc;border-radius:10px;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;gap:8px;border:1.5px solid #ecf0f1;transition:.2s;flex-wrap:wrap}
+.student-att .name{font-weight:600;flex:1;min-width:120px}
+.att-buttons{display:flex;gap:4px}
+.att-buttons button{width:36px;height:36px;border-radius:8px;border:1.5px solid #d5dbdb;background:#fff;cursor:pointer;font-size:15px;transition:.15s}
+.att-buttons button:hover{transform:scale(1.1)}
+.att-buttons button.selected-yes{background:#27ae60;color:#fff;border-color:#27ae60}
+.att-buttons button.selected-late{background:#f39c12;color:#fff;border-color:#f39c12}
+.att-buttons button.selected-no{background:#e74c3c;color:#fff;border-color:#e74c3c}
+.progress-bar{height:8px;background:#ecf0f1;border-radius:4px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;background:linear-gradient(90deg,#667eea,#764ba2);transition:width .3s}
+.student-stat-row{display:grid;grid-template-columns:180px 1fr 60px 60px;gap:15px;align-items:center;padding:10px 0;border-bottom:1px solid #ecf0f1}
+.student-stat-row:last-child{border-bottom:none}
+.student-stat-row .pct{font-weight:700;text-align:right}
+.search-box{position:relative;flex:1;min-width:200px}
+.search-box input{width:100%;padding-left:35px}
+.search-box::before{content:"🔍";position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px}
+.calendar-week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:15px}
+.cal-day{background:#fff;border-radius:10px;padding:10px;min-height:140px;box-shadow:0 2px 6px rgba(0,0,0,.06);border:1.5px solid #ecf0f1}
+.cal-day.today{border-color:#667eea;background:#f8f9ff}
+.cal-day.past{opacity:.6}
+.cal-day-name{font-size:.75em;color:#7f8c8d;text-transform:uppercase;font-weight:700;letter-spacing:.5px;margin-bottom:2px}
+.cal-day-num{font-size:1.1em;font-weight:700;color:#2c3e50;margin-bottom:8px}
+.cal-day.today .cal-day-num{color:#667eea}
+.cal-hw{background:#eef2ff;color:#3d4cb8;padding:5px 8px;border-radius:6px;font-size:11.5px;margin-bottom:4px;border-left:3px solid #667eea;cursor:pointer}
+.cal-hw.overdue{background:#fdecea;color:#b71c1c;border-left-color:#e74c3c}
+.cal-hw.done{background:#d4edda;color:#155724;border-left-color:#27ae60}
+.cal-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.cal-nav h3{font-size:1.1em}
+.leaderboard{display:flex;flex-direction:column;gap:8px}
+.leader-row{display:flex;align-items:center;gap:12px;padding:12px 15px;background:#f8fafc;border-radius:10px;border:1.5px solid #ecf0f1}
+.leader-row.top1{background:linear-gradient(90deg,#fffbea,#fff8d5);border-color:#f5c518}
+.leader-row.top2{background:linear-gradient(90deg,#f5f7fa,#e8edf2);border-color:#b8c6d1}
+.leader-row.top3{background:linear-gradient(90deg,#fef5e7,#fbe9d0);border-color:#cd7f32}
+.leader-rank{font-size:1.3em;font-weight:700;width:40px;text-align:center;color:#7f8c8d}
+.leader-name{flex:1;font-weight:600}
+.leader-score{font-weight:700;font-size:1.1em;color:#667eea}
+.leader-meta{font-size:.8em;color:#95a5a6}
+.grade-row{display:grid;grid-template-columns:1fr 100px 80px 40px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #ecf0f1}
+.grade-row input{padding:6px 8px;font-size:13px}
+.avg-box{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:20px;border-radius:12px;text-align:center;margin-top:15px}
+.avg-box .avg-val{font-size:2.5em;font-weight:700}
+.avg-box .avg-label{font-size:.9em;opacity:.9}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:12px;padding:25px;max-width:700px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.modal h2{margin-bottom:15px}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.report-preview{background:#fff;padding:25px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.report-header{border-bottom:3px solid #667eea;padding-bottom:15px;margin-bottom:20px}
+.report-header h2{border:none;padding:0;font-size:1.5em}
+.report-header .meta{color:#7f8c8d;font-size:.9em}
+.report-section{margin-bottom:20px}
+.report-section h3{font-size:1.05em;color:#667eea;margin-bottom:8px}
+.report-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:15px}
+.report-sum-item{background:#f8fafc;padding:12px;border-radius:8px;text-align:center}
+.report-sum-item .rv{font-size:1.4em;font-weight:700;color:#667eea}
+.report-sum-item .rl{font-size:.75em;color:#7f8c8d}
+.report-table th{background:#f8fafc}
+.wa-student-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 15px;background:#f8fafc;border-radius:10px;border:1.5px solid #ecf0f1;margin-bottom:8px;flex-wrap:wrap}
+.wa-student-info{flex:1;min-width:200px}
+.wa-student-info .wa-name{font-weight:700}
+.wa-student-info .wa-meta{font-size:.85em;color:#7f8c8d}
+.wa-student-info .wa-phone{font-size:.85em;color:#667eea;font-weight:600}
+.wa-student-info .wa-phone.missing{color:#e74c3c}
+.wa-student-btns{display:flex;gap:6px;flex-wrap:wrap}
+.wa-preview-box{background:#e7ffe7;border:2px solid #25D366;border-radius:12px;padding:15px;margin-top:12px}
+.wa-preview-box .wa-bubble{background:#fff;border-radius:10px;padding:12px 15px;box-shadow:0 1px 3px rgba(0,0,0,.1);font-size:14px;white-space:pre-wrap}
+.template-editor{width:100%;padding:12px;border:1.5px solid #e1e8ed;border-radius:10px;font-size:14px;font-family:inherit;min-height:180px;resize:vertical}
+.template-editor:focus{border-color:#25D366;outline:none;box-shadow:0 0 0 3px rgba(37,211,102,.15)}
+.placeholder-tag{display:inline-block;background:#eef2ff;color:#3d4cb8;padding:2px 8px;border-radius:6px;font-size:12px;margin:2px;cursor:pointer;font-family:monospace}
+.placeholder-tag:hover{background:#d8e0ff}
+.wa-history-row{display:grid;grid-template-columns:140px 1fr 180px;gap:10px;padding:8px 0;border-bottom:1px solid #ecf0f1;font-size:.9em}
+.wa-history-row:last-child{border-bottom:none}
+.upload-tabs{display:flex;gap:8px;margin-bottom:15px;border-bottom:2px solid #ecf0f1}
+.upload-tabs button{background:none;border:none;padding:10px 15px;cursor:pointer;font-size:14px;color:#666;border-bottom:3px solid transparent;margin-bottom:-2px;transition:.2s}
+.upload-tabs button:hover{color:#667eea}
+.upload-tabs button.active{color:#667eea;border-bottom-color:#667eea;font-weight:600}
+.upload-panel{display:none}
+.upload-panel.active{display:block}
+.drop-zone{border:2.5px dashed #cbd5e0;border-radius:12px;padding:30px;text-align:center;cursor:pointer;transition:.2s;background:#f8fafc}
+.drop-zone:hover,.drop-zone.dragover{border-color:#667eea;background:#eef2ff}
+.drop-zone .dz-icon{font-size:2.5em;margin-bottom:10px}
+.drop-zone .dz-text{color:#7f8c8d;font-size:.95em}
+.drop-zone .dz-hint{color:#95a5a6;font-size:.8em;margin-top:5px}
+.preview-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.preview-table th,.preview-table td{padding:8px;border:1px solid #ecf0f1}
+.preview-table th{background:#f8fafc;font-size:11px}
+.preview-table input{padding:4px 6px;font-size:12px;border-width:1px;width:100%}
+.preview-table tr.new-row{background:#e7ffe7}
+.preview-table tr.dup-row{background:#fff3cd}
+.preview-table tr.error-row{background:#f8d7da}
+.column-mapper{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;padding:12px;background:#f8fafc;border-radius:10px}
+.column-mapper .form-group{min-width:140px;flex:1}
+.hw-type-tabs{display:flex;gap:8px;margin:12px 0}
+.hw-type-tab{flex:1;padding:12px;text-align:center;border:2px solid #e1e8ed;border-radius:10px;cursor:pointer;background:#fff;transition:.2s;font-size:13.5px}
+.hw-type-tab:hover{border-color:#667eea}
+.hw-type-tab.active{background:#eef2ff;border-color:#667eea;color:#3d4cb8;font-weight:600}
+.hw-type-tab .icon{font-size:1.6em;display:block;margin-bottom:4px}
+.hw-file-preview{margin-top:10px;padding:12px;background:#f8fafc;border-radius:10px;display:flex;align-items:center;gap:12px}
+.hw-file-preview img{max-width:120px;max-height:80px;border-radius:6px}
+.hw-file-preview .file-info{flex:1}
+.hw-file-preview .file-name{font-weight:600;font-size:.9em;word-break:break-all}
+.hw-file-preview .file-size{font-size:.8em;color:#7f8c8d}
+.hw-page-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
+.hw-attachment-badge{display:inline-flex;align-items:center;gap:4px;background:#eef2ff;color:#3d4cb8;padding:3px 8px;border-radius:6px;font-size:11.5px;font-weight:600;margin-right:4px}
+.hw-attachment-badge img{width:20px;height:20px;object-fit:cover;border-radius:3px}
+.attachment-modal-img{max-width:100%;max-height:70vh;display:block;margin:10px auto;border-radius:8px}
+@media print{body *{visibility:hidden}.report-preview,.report-preview *{visibility:visible}.report-preview{position:absolute;left:0;top:0;width:100%;box-shadow:none}header,nav,.no-print{display:none!important}}
+@media (max-width:768px){.calendar-week{grid-template-columns:repeat(2,1fr)}.student-stat-row{grid-template-columns:1fr;gap:5px}.student-stat-row .pct{text-align:left}.wa-history-row{grid-template-columns:1fr}.hw-type-tabs{flex-wrap:wrap}.hw-type-tab{min-width:100px}header{padding:15px}main{padding:15px}nav{padding:0 10px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>📚 ÖdevTakip Pro</h1><div class="subtitle">Ortaokul Matematik Öğretmeni için Ödev Yönetimi</div></div>
+  <div class="header-btns">
+    <button class="hbtn" onclick="exportCSV()">⬇️ CSV</button>
+    <button class="hbtn" onclick="showBackupModal()">💾 Yedek</button>
+    <button class="hbtn" onclick="showImportModal()">📤 Yükle</button>
+  </div>
+</header>
+<nav>
+  <button class="active" data-tab="dashboard">📊 Panel</button>
+  <button data-tab="classes">🏫 Sınıflar</button>
+  <button data-tab="students">👥 Öğrenciler</button>
+  <button data-tab="homeworks">📝 Ödevler</button>
+  <button data-tab="tracking">✅ Yoklama</button>
+  <button data-tab="whatsapp">📱 WhatsApp</button>
+  <button data-tab="calendar">📅 Takvim</button>
+  <button data-tab="grades">💯 Notlar</button>
+  <button data-tab="stats">📈 İstatistikler</button>
+  <button data-tab="leaderboard">🏆 Sıralama</button>
+  <button data-tab="reports">📄 Veli Raporu</button>
+</nav>
+<main>
+  <section class="tab active" id="dashboard">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="value" id="stat-classes">0</div><div class="label">Toplam Sınıf</div></div>
+      <div class="stat-card green"><div class="value" id="stat-students">0</div><div class="label">Toplam Öğrenci</div></div>
+      <div class="stat-card orange"><div class="value" id="stat-homeworks">0</div><div class="label">Aktif Ödev</div></div>
+      <div class="stat-card red"><div class="value" id="stat-rate">0%</div><div class="label">Genel Teslim Oranı</div></div>
+    </div>
+    <div class="card"><h2>📌 Yaklaşan Ödevler</h2><div id="upcoming-homeworks"></div></div>
+  </section>
+  <section class="tab" id="classes">
+    <div class="card"><h2>Yeni Sınıf Ekle</h2><div class="form-row">
+      <div class="form-group"><label>Sınıf Adı</label><input id="class-name" placeholder="Örn: 5A, 6B, 7C"></div>
+      <button class="btn btn-primary" onclick="addClass()">+ Sınıf Ekle</button>
+    </div></div>
+    <div class="card"><h2>Sınıf Listesi</h2><div id="classes-list"></div></div>
+  </section>
+  <section class="tab" id="students">
+    <div class="card">
+      <h2>📥 Toplu Öğrenci Yükle</h2>
+      <p style="color:#7f8c8d;font-size:.9em;margin-bottom:12px;">Excel, CSV veya e-Okul PDF listesini buradan yükleyin.</p>
+      <div class="upload-tabs">
+        <button class="active" onclick="switchUploadTab('excel',this)">📊 Excel / CSV</button>
+        <button onclick="switchUploadTab('pdf',this)">📄 e-Okul PDF</button>
+        <button onclick="switchUploadTab('paste',this)">📋 Hızlı Yapıştır</button>
+      </div>
+      <div class="upload-panel active" id="upload-excel">
+        <div class="drop-zone" onclick="document.getElementById('excel-file').click()">
+          <div class="dz-icon">📊</div><div class="dz-text"><strong>Excel veya CSV dosyası seçin</strong></div>
+          <div class="dz-hint">veya dosyayı buraya sürükleyin (.xlsx, .xls, .csv)</div>
+          <input type="file" id="excel-file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelFile(event)">
+        </div>
+        <div id="excel-preview"></div>
+      </div>
+      <div class="upload-panel" id="upload-pdf">
+        <p style="color:#7f8c8d;font-size:.9em;margin-bottom:10px;"><strong>Nasıl?</strong> e-Okul PDF'ini açın → Ctrl+A → Ctrl+C → buraya yapıştırın.</p>
+        <textarea id="pdf-text" rows="8" placeholder="e-Okul PDF metnini buraya yapıştırın..." style="width:100%;font-family:monospace;font-size:13px;"></textarea>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <div class="form-group" style="flex:0 0 200px;"><label>Hedef Sınıf</label><select id="pdf-class"></select></div>
+          <button class="btn btn-primary" onclick="parsePdfText()">🔍 Ayrıştır</button>
+        </div>
+        <div id="pdf-preview"></div>
+      </div>
+      <div class="upload-panel" id="upload-paste">
+        <p style="color:#7f8c8d;font-size:.9em;margin-bottom:10px;">Her satıra bir öğrenci: <code>Ad Soyad | Veli Adı | Telefon</code></p>
+        <textarea id="paste-text" rows="8" placeholder="Ayşe Yılmaz | Ayşe Hanım | 05321234567" style="width:100%;font-family:monospace;font-size:13px;"></textarea>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <div class="form-group" style="flex:0 0 200px;"><label>Hedef Sınıf</label><select id="paste-class"></select></div>
+          <button class="btn btn-primary" onclick="parsePasteText()">🔍 Ayrıştır</button>
+        </div>
+        <div id="paste-preview"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>➕ Tek Öğrenci Ekle</h2>
+      <div class="form-row">
+        <div class="form-group"><label>Sınıf</label><select id="student-class"></select></div>
+        <div class="form-group"><label>Ad Soyad</label><input id="student-name" placeholder="Ad Soyad"></div>
+        <div class="form-group" style="flex:0 0 100px;"><label>No</label><input id="student-no" placeholder="123"></div>
+        <div class="form-group"><label>Veli Adı</label><input id="student-parent" placeholder="Veli adı"></div>
+        <div class="form-group"><label>Veli Tel</label><input id="student-phone" placeholder="05XX..." inputmode="tel"></div>
+        <button class="btn btn-primary" onclick="addStudent()">+ Ekle</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Öğrenci Listesi</h2>
+      <div class="form-row" style="margin-bottom:10px;">
+        <div class="search-box"><input id="student-search" placeholder="Öğrenci ara..." oninput="renderStudents()"></div>
+        <div class="form-group" style="flex:0 0 180px;"><select id="student-filter-class" onchange="renderStudents()"></select></div>
+      </div>
+      <div id="students-list"></div>
+    </div>
+  </section>
+  <section class="tab" id="homeworks">
+    <div class="card">
+      <h2>📝 Yeni Ödev Tanımla</h2>
+      <div class="form-row">
+        <div class="form-group"><label>Sınıf</label><select id="hw-class"></select></div>
+        <div class="form-group"><label>Ödev Başlığı</label><input id="hw-title" placeholder="Örn: Kesirler Problemleri"></div>
+        <div class="form-group"><label>Son Teslim</label><input id="hw-due" type="date"></div>
+        <div class="form-group" style="flex:0 0 100px;"><label>Puan</label><input id="hw-point" type="number" value="100" min="0"></div>
+      </div>
+      <div style="margin-top:15px;">
+        <label style="font-size:.9em;color:#2c3e50;font-weight:600;display:block;margin-bottom:8px;">Ödev Türü Seçin</label>
+        <div class="hw-type-tabs">
+          <div class="hw-type-tab active" onclick="selectHwType('none',this)"><span class="icon">✏️</span>Sadece Açıklama</div>
+          <div class="hw-type-tab" onclick="selectHwType('book',this)"><span class="icon">📖</span>Kitap Sayfası</div>
+          <div class="hw-type-tab" onclick="selectHwType('image',this)"><span class="icon">🖼️</span>Resim</div>
+          <div class="hw-type-tab" onclick="selectHwType('pdf',this)"><span class="icon">📄</span>PDF</div>
+        </div>
+        <div id="hw-panel-book" style="display:none;margin-top:12px;">
+          <div class="hw-page-inputs">
+            <div class="form-group"><label>Kitap Türü</label>
+              <select id="hw-book-type">
+                <option value="Ders Kitabı">📘 Ders Kitabı</option>
+                <option value="Kaynak Kitap">📗 Kaynak Kitap</option>
+                <option value="Çalışma Kitabı">📙 Çalışma Kitabı</option>
+                <option value="Fotokopi">📄 Fotokopi</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Sayfa No</label><input id="hw-book-page" placeholder="45 veya 45-48"></div>
+            <div class="form-group"><label>Soru No (ops.)</label><input id="hw-book-question" placeholder="1-10"></div>
+          </div>
+        </div>
+        <div id="hw-panel-image" style="display:none;margin-top:12px;">
+          <input type="file" id="hw-image-file" accept="image/*" capture="environment" style="display:none;" onchange="handleHwImage(event)">
+          <div class="drop-zone" onclick="document.getElementById('hw-image-file').click()">
+            <div class="dz-icon">🖼️</div><div class="dz-text"><strong>Fotoğraf seç / çek</strong></div>
+            <div class="dz-hint">Telefonunuzdan çekebilirsiniz — otomatik küçültülür</div>
+          </div>
+          <div id="hw-image-preview"></div>
+        </div>
+        <div id="hw-panel-pdf" style="display:none;margin-top:12px;">
+          <input type="file" id="hw-pdf-file" accept="application/pdf" style="display:none;" onchange="handleHwPdf(event)">
+          <div class="drop-zone" onclick="document.getElementById('hw-pdf-file').click()">
+            <div class="dz-icon">📄</div><div class="dz-text"><strong>PDF dosyası seçin</strong></div>
+            <div class="dz-hint">Maks. 2MB önerilir</div>
+          </div>
+          <div id="hw-pdf-preview"></div>
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <label>Ek Açıklama (opsiyonel)</label>
+          <textarea id="hw-desc" rows="2" placeholder="Ödev ile ilgili notlar..."></textarea>
+        </
